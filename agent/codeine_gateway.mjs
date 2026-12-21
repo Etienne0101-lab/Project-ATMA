@@ -242,10 +242,25 @@ function getMetrics() {
 // UTILITY FUNCTIONS
 // ============================================================================
 
+
+// CORS allowlist (Phase 5 hardening): Pages origin + localhost by
+// default; extend with ATMA_ALLOWED_ORIGINS=https://a,https://b.
+// Disallowed origins get no Access-Control-Allow-Origin header,
+// so browsers block them. Never "*": these gateways carry tokens.
+const ALLOWED_ORIGINS = (process.env.ATMA_ALLOWED_ORIGINS ||
+  "https://etienne0101-lab.github.io").split(",").map((s) => s.trim()).filter(Boolean);
+function corsHeaders(req) {
+  const origin = req?.headers?.origin || "";
+  const allowed = ALLOWED_ORIGINS.includes(origin) ||
+    /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(origin);
+  return allowed
+    ? { "Access-Control-Allow-Origin": origin, Vary: "Origin" } : {};
+}
+
 function sendJson(res, statusCode, data, cors = true) {
   const headers = { "Content-Type": "application/json" };
   if (cors) {
-    headers["Access-Control-Allow-Origin"] = "*";
+    Object.assign(headers, corsHeaders(res.req));
     headers["Access-Control-Allow-Headers"] = "content-type,authorization,x-atma-token";
   }
   res.writeHead(statusCode, headers);
@@ -260,7 +275,7 @@ function sendError(res, statusCode, message, cors = true) {
 function sendStream(res, contentType, headers = {}) {
   const responseHeaders = {
     "Content-Type": contentType,
-    "Access-Control-Allow-Origin": "*",
+    ...corsHeaders(res.req),
     "Access-Control-Allow-Headers": "content-type,authorization,x-atma-token",
     ...headers,
   };
@@ -1122,7 +1137,7 @@ async function handleMythicGraphql(req, res) {
     });
     
     const text = await response.text();
-    res.writeHead(response.status, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" });
+    res.writeHead(response.status, { "Content-Type": "application/json", ...corsHeaders(req) });
     res.end(text);
   } catch (e) {
     sendError(res, 502, `Mythic GraphQL error: ${e.message}`);
@@ -1145,7 +1160,7 @@ async function handleMythicAuth(req, res) {
     });
     
     const text = await response.text();
-    res.writeHead(response.status, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" });
+    res.writeHead(response.status, { "Content-Type": "application/json", ...corsHeaders(req) });
     res.end(text);
   } catch (e) {
     sendError(res, 502, `Mythic auth error: ${e.message}`);
@@ -1248,7 +1263,7 @@ function createRequestHandler() {
       // Handle OPTIONS for CORS
       if (req.method === "OPTIONS") {
         res.writeHead(204, {
-          "Access-Control-Allow-Origin": "*",
+          ...corsHeaders(res.req),
           "Access-Control-Allow-Headers": "content-type,authorization,x-atma-token",
           "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
         });
