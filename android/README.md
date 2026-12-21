@@ -95,3 +95,7 @@ SnapDeploy gateway URL + gateway token (and optionally a direct
 provider base/model/key) → Status tab should go green → Chat.
 For Mythic: join the tailnet, set the gateway URL to the
 Tailscale Serve name, Mythic tab → Log in.
+
+Build CI: `.github/workflows/atma-android-build.yml` on the
+android-app branch builds the debug APK artifact
+(`atma-operator-apk`) on pushes under `android/**`.
