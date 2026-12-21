@@ -33,6 +33,15 @@ export const PROVIDERS = [
     keyEnv: ["OPENAI_API_KEY"], openAiCompatible: true, models: [] },
   { id: "anthropic", name: "Anthropic-compatible", baseUrl: "https://api.anthropic.com/v1",
     keyEnv: ["ANTHROPIC_API_KEY"], openAiCompatible: false, models: [] },
+  // Kindo (docs.kindo.ai): one key, OpenAI + Anthropic + MCP surfaces
+  // on https://api.kindo.ai. Model IDs are upstream names; the exact
+  // catalog depends on the account — discover via GET /v1/models
+  // (discoverModels) and treat the entry below as a documented
+  // example prior, not a guarantee of access.
+  { id: "kindo", name: "Kindo", baseUrl: "https://api.kindo.ai/v1",
+    keyEnv: ["KINDO_API_KEY"], openAiCompatible: true,
+    models: [{ id: "claude-sonnet-4-5-20250929", context: 200000,
+      reasoning: 0.9, code: 0.9, multimodal: 0.8, toolUse: true, costTier: 2, latencyTier: 1 }] },
 ];
 
 export function providerById(id) {
