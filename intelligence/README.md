@@ -12,6 +12,20 @@ Governed by `architecture/ATMA-2.0.md`. Zero dependencies, Node ≥ 20.
 | `eval.mjs` | Benchmark domains, run metrics, system comparison |
 | `orchestrator.mjs` | Phase 2 live multi-agent collaboration (below) |
 | `run.mjs` | CLI: `node intelligence/run.mjs "<objective>"` |
+| `repo.mjs` | Phase 3 repository intelligence (below) |
+| `repo-cli.mjs` | CLI: report or evidence search over a repo tree |
+
+## Phase 3 — repository intelligence
+
+`buildIndex()` inventories a tree (vendored roots separated),
+parses imports into a dependency graph, extracts symbols, and
+collects TODO/FIXME debt. `searchRepo()` answers from evidence —
+ranked files with line snippets, path/symbol matches first,
+vendored excluded by default. `traceFeature()` adds inbound /
+outbound dependency edges; `architectureSummary()` maps entry
+points and import hubs; `debtReport()` surfaces largest files,
+duplicate basenames, orphan modules, and vendored share.
+Read-only: it proposes, never edits.
 
 ## Phase 2 — live multi-agent collaboration
 
