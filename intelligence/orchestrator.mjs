@@ -17,6 +17,14 @@ import { AGENTS, agentById, canDelegate } from "./agents.mjs";
 import { providerById } from "./providers.mjs";
 import { route } from "./router.mjs";
 import { createTask, transition, readyTasks } from "./tasks.mjs";
+import { searchRepo } from "./repo.mjs";
+import { researchObjective, formatCitations } from "./research.mjs";
+
+// Agents grounded in repository evidence when an index is supplied.
+const REPO_AGENTS = new Set([
+  "ATMA-ENGINEER", "ATMA-DEBUGGER", "ATMA-ANALYST",
+  "ATMA-DOCUMENTATION", "ATMA-SECURITY", "ATMA-OPTIMIZER",
+]);
 
 export class MessageBus {
   constructor() { this.log = []; }
@@ -75,6 +83,7 @@ async function callModel({ routeChain, env, fetchImpl, messages, maxTokens, time
 export async function runObjective(objective, {
   env = process.env, fetchImpl = fetch, memory = null,
   requirements = {}, maxSubtasks = 6, maxTokens = 1200, timeoutMs = 60_000,
+  repoIndex = null, research = null,
 } = {}) {
   if (!objective?.trim()) throw new Error("objective required");
   const routeChain = route(requirements, env);
@@ -102,6 +111,8 @@ export async function runObjective(objective, {
     `Decompose this objective into at most ${maxSubtasks} subtasks.\n` +
     `Objective: ${objective}\n` +
     `Available agents: ${AGENTS.map((a) => a.id).join(", ")} (not ATMA-PLANNER/ATMA-VERIFIER).\n` +
+    (repoIndex ? `Repository intelligence is wired: engineering agents receive file:line evidence.\n` : "") +
+    (research?.searchImpl ? `Live research is wired: ATMA-RESEARCH returns graded cited claims.\n` : "") +
     `Reply with ONLY a JSON array: [{"title":"...","agent":"ATMA-...","criteria":"how completion is evidenced","dependsOn":[indices]}]`);
   const plan = parseJson(planReply.content, []);
   if (!Array.isArray(plan) || !plan.length) {
@@ -125,14 +136,50 @@ export async function runObjective(objective, {
   // 2. Execute in dependency order; independent tasks in parallel.
   const outputs = new Map();
   const execute = async (task, feedback = "") => {
+    // ATMA-RESEARCH runs the Phase 4 pipeline when search is wired:
+    // graded claims with citations, contradictions preserved.
+    if (task.agent === "ATMA-RESEARCH" && research?.searchImpl) {
+      bus.post("ATMA-CORE", "ATMA-RESEARCH", "research", { task: task.id });
+      const result = await researchObjective(task.title, {
+        searchImpl: research.searchImpl,
+        fetchImpl: research.fetchImpl || fetchImpl,
+        askModel: async (prompt) => (await ask("ATMA-RESEARCH", prompt)).content,
+        memory,
+      });
+      const output = formatCitations(result) ||
+        "No cited claims survived validation.";
+      outputs.set(task.id, output);
+      bus.post("ATMA-RESEARCH", "ATMA-CORE", "research-result",
+        { task: task.id, claims: result.claims.length,
+          contradicted: result.contradicted, rejected: result.rejectedClaims });
+      return output;
+    }
     const context = memory
       ? memory.search(objective, { limit: 3 })
           .map((r) => `- ${r.subject}: ${JSON.stringify(r.value)}`).join("\n")
       : "";
+    // Repository evidence grounding for engineering agents.
+    let repoEvidence = "";
+    if (repoIndex && REPO_AGENTS.has(task.agent)) {
+      const hits = searchRepo(repoIndex, `${task.title} ${objective}`, { limit: 5 });
+      if (hits.length) {
+        repoEvidence = hits.map((h) =>
+          `${h.path} (score ${h.score})\n` +
+          h.snippets.map((s) => `  L${s.line}: ${s.text}`).join("\n")).join("\n");
+        bus.post("ATMA-CORE", task.agent, "repo-evidence",
+          { task: task.id, files: hits.map((h) => h.path) });
+      }
+    }
     const reply = await ask(task.agent,
       `Objective: ${objective}\nYour subtask: ${task.title}\n` +
       `Completion criteria: ${task.criteria}\n` +
       (context ? `Relevant memory:\n${context}\n` : "") +
+      (repoEvidence
+        ? `Repository evidence (cite file:line, do not invent code):\n${repoEvidence}\n`
+        : "") +
+      (task.agent === "ATMA-RESEARCH" && !research?.searchImpl
+        ? `Note: live research is not wired for this run; label findings as unresearched.\n`
+        : "") +
       (feedback ? `Verifier feedback to address: ${feedback}\n` : "") +
       `Produce the subtask result with evidence for the criteria.`);
     outputs.set(task.id, reply.content);
