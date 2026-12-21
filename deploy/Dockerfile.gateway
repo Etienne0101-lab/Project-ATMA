@@ -1,0 +1,15 @@
+# ATMA edge gateway — one small container for SnapDeploy or Oracle.
+# Build from the REPO ROOT so the COPY path resolves:
+#   docker build -f deploy/Dockerfile.gateway -t atma-edge-gateway .
+# SnapDeploy: point the app at this Dockerfile in the repo root context.
+FROM node:22-alpine
+ENV NODE_ENV=production \
+    ATMA_BIND=0.0.0.0 \
+    PORT=8787
+WORKDIR /app
+COPY deploy/gateway/atma-edge-gateway.mjs ./atma-edge-gateway.mjs
+USER node
+EXPOSE 8787
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:${PORT}/healthz || exit 1
+CMD ["node", "atma-edge-gateway.mjs"]

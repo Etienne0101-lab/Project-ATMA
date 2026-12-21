@@ -1,0 +1,37 @@
+# ATMA gateway beside Mythic on one Oracle Always Free A1 VM.
+# Mythic itself is NOT defined here — it stays on its own upstream
+# compose / mythic-cli stack in mythic-server/. This file adds only
+# the gateway, host-networked so it can reach Mythic on 127.0.0.1:7443
+# without publishing anything new.
+#
+#   cp deploy/oracle/.env.example deploy/oracle/.env   # then fill it in
+#   docker compose -f deploy/oracle/docker-compose.gateway.yml up -d --build
+#
+# Ingress rule: no public port. Reach it via Tailscale Serve on the VM:
+#   tailscale serve --bg --https=443 http://127.0.0.1:8787
+services:
+  atma-gateway:
+    build:
+      context: ../..
+      dockerfile: deploy/Dockerfile.gateway
+    image: atma-edge-gateway:local
+    container_name: atma-gateway
+    restart: unless-stopped
+    network_mode: host
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    cpus: 0.5
+    environment:
+      # Bind loopback only even though the image defaults to 0.0.0.0;
+      # Tailscale Serve is the only door in.
+      ATMA_BIND: "127.0.0.1"
+      PORT: "8787"
+      ATMA_GATEWAY_TOKEN: ${ATMA_GATEWAY_TOKEN:?set in deploy/oracle/.env}
+      ATMA_AI_BASE_URL: ${ATMA_AI_BASE_URL:-https://integrate.api.nvidia.com/v1}
+      ATMA_AI_API_KEY: ${ATMA_AI_API_KEY:?set in deploy/oracle/.env}
+      ATMA_AI_MODEL: ${ATMA_AI_MODEL:-nvidia/nemotron-3.5-lightning-30b-a3b}
+      ATMA_ENABLE_MYTHIC_PROXY: "1"
+      MYTHIC_URL: ${MYTHIC_URL:-https://127.0.0.1:7443}

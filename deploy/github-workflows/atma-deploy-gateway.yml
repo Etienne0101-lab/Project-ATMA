@@ -1,0 +1,70 @@
+# ATMA gateway deploy — manual dispatch only.
+# Copy to .github/workflows/atma-deploy-gateway.yml yourself
+# (the GitHub App cannot create workflow files).
+#
+# What it does: builds the gateway image, pushes it to GHCR tagged
+# with the commit SHA, and — only if the Oracle SSH secrets are set —
+# writes deploy/oracle/.env on the VM from repo secrets and restarts
+# the gateway compose service. Keys move runner -> VM over SSH and
+# are never printed, never committed, never put in the image.
+#
+# Secrets it reads (names only — set values in repo Settings):
+#   ATMA_AI_API_KEY      provider key for the gateway
+#   ATMA_GATEWAY_TOKEN   shared token the console must present
+#   ORACLE_HOST          VM hostname/IP        (optional)
+#   ORACLE_SSH_USER      VM ssh user           (optional)
+#   ORACLE_SSH_KEY       VM ssh private key    (optional)
+name: ATMA deploy gateway
+on:
+  workflow_dispatch:
+    inputs:
+      deploy_to_oracle:
+        description: "Also deploy to the Oracle VM over SSH"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  packages: write
+concurrency:
+  group: atma-deploy-gateway
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push gateway image
+        run: |
+          IMAGE="ghcr.io/${{ github.repository_owner }}/atma-edge-gateway"
+          docker build -f deploy/Dockerfile.gateway -t "$IMAGE:${{ github.sha }}" -t "$IMAGE:latest" .
+          docker push "$IMAGE:${{ github.sha }}"
+          docker push "$IMAGE:latest"
+  deploy-oracle:
+    needs: build
+    if: ${{ inputs.deploy_to_oracle }}
+    runs-on: ubuntu-latest
+    environment: oracle-vm
+    steps:
+      - name: Write env on VM and restart gateway (keys never logged)
+        env:
+          ATMA_AI_API_KEY: ${{ secrets.ATMA_AI_API_KEY }}
+          ATMA_GATEWAY_TOKEN: ${{ secrets.ATMA_GATEWAY_TOKEN }}
+          ORACLE_HOST: ${{ secrets.ORACLE_HOST }}
+          ORACLE_SSH_USER: ${{ secrets.ORACLE_SSH_USER }}
+          ORACLE_SSH_KEY: ${{ secrets.ORACLE_SSH_KEY }}
+        run: |
+          set -eu
+          test -n "$ORACLE_HOST" && test -n "$ORACLE_SSH_KEY"
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$ORACLE_SSH_KEY" > ~/.ssh/id_atma && chmod 600 ~/.ssh/id_atma
+          # Env file is assembled on the VM from stdin, not echoed here.
+          printf 'ATMA_GATEWAY_TOKEN=%s\nATMA_AI_API_KEY=%s\nATMA_AI_BASE_URL=https://integrate.api.nvidia.com/v1\nATMA_AI_MODEL=nvidia/nemotron-3.5-lightning-30b-a3b\nMYTHIC_URL=https://127.0.0.1:7443\n' \
+            "$ATMA_GATEWAY_TOKEN" "$ATMA_AI_API_KEY" | \
+            ssh -i ~/.ssh/id_atma -o StrictHostKeyChecking=accept-new \
+              "$ORACLE_SSH_USER@$ORACLE_HOST" \
+              'umask 077; cat > ~/Project-ATMA/deploy/oracle/.env && cd ~/Project-ATMA && docker compose -f deploy/oracle/docker-compose.gateway.yml up -d --build && curl -fsS http://127.0.0.1:8787/healthz'
