@@ -16,6 +16,18 @@ Governed by `architecture/ATMA-2.0.md`. Zero dependencies, Node ≥ 20.
 | `repo-cli.mjs` | CLI: report or evidence search over a repo tree |
 | `research.mjs` | Phase 4 research + multimodal (below) |
 | `research-cli.mjs` | CLI: fetch one source with provenance |
+| `security.mjs` | Phase 5 defensive hardening (below) |
+
+## Phase 5 — defensive cyber
+
+`postureScan()` runs secret/CORS/localStorage/eval/innerHTML/
+cleartext/TLS rules over the repo index with secrets redacted,
+and flags instruction-injection tooling served from the public
+docs tree as an owner decision. `guardMythicCommand()` enforces
+tiers: reads L1, task creation L3 operator-confirmed only.
+`scanImageMetadata()` defensively detects instruction-bearing
+XMP so it can be stripped before model ingestion. `AuditLog`
+is a hash-chained, tamper-evident record.
 
 ## Phase 4 — research and multimodal
 
