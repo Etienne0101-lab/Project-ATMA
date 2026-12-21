@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'">
+<title>ATMA Operator</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div class="brand">ATMA <span>Operator</span></div>
+  <div id="statusStrip" class="strip">checking…</div>
+</header>
+
+<main>
+  <section id="tab-status" class="tab active">
+    <div class="card">
+      <h2>Platform status</h2>
+      <div id="statusBody" class="kv">Not checked yet.</div>
+      <button id="btnStatus">Refresh status</button>
+    </div>
+    <div class="card">
+      <h2>Audit log</h2>
+      <pre id="auditBody" class="log">—</pre>
+      <button id="btnAuditShare" class="ghost">Share audit log</button>
+    </div>
+  </section>
+
+  <section id="tab-chat" class="tab">
+    <div class="row">
+      <select id="chatMode" aria-label="Chat backend">
+        <option value="gateway">Live AI — gateway</option>
+        <option value="direct">Live AI — direct provider</option>
+        <option value="demo">Demo (labelled, offline)</option>
+      </select>
+      <button id="btnClearChat" class="ghost small">Clear</button>
+    </div>
+    <div id="chatLog" class="chat"></div>
+    <div class="composer">
+      <textarea id="chatInput" rows="2" placeholder="Message the ATMA assistant…"></textarea>
+      <button id="btnSend">Send</button>
+    </div>
+  </section>
+
+  <section id="tab-mythic" class="tab">
+    <div class="card">
+      <h2>Mythic</h2>
+      <div id="mythicState" class="kv">—</div>
+      <div class="row">
+        <button id="btnMythicLogin">Log in</button>
+        <button id="btnMythicList" class="ghost">Refresh callbacks / tasks</button>
+      </div>
+      <pre id="mythicBody" class="log">No data yet. Log in via your gateway (Tailscale Serve name as gateway URL).</pre>
+    </div>
+    <div class="card">
+      <h2>Task (operator-confirmed)</h2>
+      <label>Callback ID <input id="taskCallback" inputmode="numeric" placeholder="e.g. 2"></label>
+      <label>Command <input id="taskCommand" placeholder="e.g. config"></label>
+      <label>Params JSON <input id="taskParams" placeholder="{}"></label>
+      <button id="btnTask">Review and create task</button>
+      <pre id="taskBody" class="log"></pre>
+    </div>
+  </section>
+
+  <section id="tab-vault" class="tab">
+    <div class="card">
+      <h2>Operator vault</h2>
+      <div id="vaultBody" class="kv">—</div>
+      <button id="btnVaultSetup">Set up / update vault</button>
+      <button id="btnTermux" class="ghost">Open Termux</button>
+      <button id="btnWipe" class="danger">Wipe vault and history</button>
+      <p class="note">Secrets are entered in a native dialog, encrypted with an
+      Android Keystore key, and never shown to this UI. The APK contains no
+      API key. Without your gateway token and Mythic login this app is a
+      demo shell — that pairing is the access control.</p>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button data-tab="status" class="active">Status</button>
+  <button data-tab="chat">Chat</button>
+  <button data-tab="mythic">Mythic</button>
+  <button data-tab="vault">Vault</button>
+</nav>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+:root{--bg:#0b0f14;--card:#131a22;--line:#22303d;--text:#e8eef4;--muted:#93a5b5;--accent:#2ee06f;--danger:#ff5d5d}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,sans-serif}
+header{position:sticky;top:0;background:var(--bg);padding:14px 16px 8px;border-bottom:1px solid var(--line);z-index:2}
+.brand{font-weight:800;letter-spacing:.08em}.brand span{color:var(--accent);font-weight:600}
+.strip{color:var(--muted);font-size:13px;margin-top:4px;word-break:break-all}
+main{padding:14px 14px 92px;max-width:760px;margin:0 auto}
+.tab{display:none}.tab.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 10px}.kv{color:var(--muted);white-space:pre-wrap;word-break:break-all;margin-bottom:12px}
+button{background:var(--accent);color:#04140a;border:0;border-radius:10px;padding:12px 16px;font-weight:700;margin:4px 6px 4px 0}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+button.danger{background:transparent;color:var(--danger);border:1px solid var(--danger)}
+button.small{padding:8px 12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+select,input,textarea{background:#0e141b;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;width:100%}
+label{display:block;color:var(--muted);font-size:14px;margin-bottom:10px}label input{margin-top:5px}
+.log{background:#0e141b;border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;max-height:46vh;white-space:pre-wrap;word-break:break-word;font-size:13px}
+.chat{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.msg{padding:11px 13px;border-radius:14px;white-space:pre-wrap;word-break:break-word;max-width:92%}
+.msg.user{align-self:flex-end;background:#173524}.msg.assistant{align-self:flex-start;background:var(--card);border:1px solid var(--line)}
+.msg.demo{border-style:dashed;color:var(--muted)}
+.composer{display:flex;gap:8px;position:sticky;bottom:76px}.composer textarea{flex:1}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:#0e141b;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:none;color:var(--muted);border-radius:0;margin:0;padding:16px 4px}nav button.active{color:var(--accent)}
+.note{color:var(--muted);font-size:14px}

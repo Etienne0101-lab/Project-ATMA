@@ -1,0 +1,71 @@
+# ATMA Operator Android build — downloadable APK from GitHub Actions.
+# Copy to .github/workflows/atma-android-build.yml yourself
+# (the GitHub App cannot create workflow files).
+#
+# Default: debug APK artifact for direct sideload on Stephen's phone.
+# Signed release: add repo secrets SIGNING_KEYSTORE_BASE64,
+# SIGNING_STORE_PASSWORD, SIGNING_KEY_ALIAS, SIGNING_KEY_PASSWORD
+# and the same run also produces a signed release APK. The keystore
+# is decoded in the runner only and never committed.
+name: ATMA Android build
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "android/**"
+permissions:
+  contents: read
+concurrency:
+  group: atma-android-build
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+      - name: Point Gradle at the runner Android SDK
+        run: |
+          set -eu
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          test -d "$SDK"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0"
+          printf 'sdk.dir=%s\n' "$SDK" > android/local.properties
+      - name: Bootstrap Gradle wrapper if absent
+        working-directory: android
+        run: |
+          if [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
+            gradle wrapper --gradle-version 8.7
+          fi
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug --stacktrace
+      - name: Build signed release APK (only when signing secrets exist)
+        working-directory: android
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          set -eu
+          if [ -z "$SIGNING_KEYSTORE_BASE64" ]; then
+            echo "No signing secrets set — debug APK only."
+            exit 0
+          fi
+          printf '%s' "$SIGNING_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/atma-release.keystore"
+          export SIGNING_KEY_STORE_PATH="$RUNNER_TEMP/atma-release.keystore"
+          ./gradlew assembleRelease --stacktrace
+          rm -f "$RUNNER_TEMP/atma-release.keystore"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atma-operator-apk
+          path: android/app/build/outputs/apk/**/*.apk
+          if-no-files-found: error
