@@ -14,6 +14,23 @@ Governed by `architecture/ATMA-2.0.md`. Zero dependencies, Node ≥ 20.
 | `run.mjs` | CLI: `node intelligence/run.mjs "<objective>"` |
 | `repo.mjs` | Phase 3 repository intelligence (below) |
 | `repo-cli.mjs` | CLI: report or evidence search over a repo tree |
+| `research.mjs` | Phase 4 research + multimodal (below) |
+| `research-cli.mjs` | CLI: fetch one source with provenance |
+
+## Phase 4 — research and multimodal
+
+`fetchSource()` retrieves with provenance (URL, time, SHA-256,
+script/style stripping). `researchObjective()` runs search →
+fetch → model claim extraction, validates every citation against
+fetched sources (unresolvable = rejected claim), grades
+confidence from independent supporting domains, and caps +
+flags contradicted claims instead of averaging them away.
+Search and model are injected; without them it refuses rather
+than simulating research. Multimodal: text/CSV/JSON document
+ingestion, PNG/JPEG and WAV header metadata, OpenAI-compatible
+vision content parts, and a transcription request spec.
+PDF/binary extraction and mp3/ogg parsing are explicitly not
+claimed.
 
 ## Phase 3 — repository intelligence
 
