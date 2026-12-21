@@ -17,6 +17,20 @@ Governed by `architecture/ATMA-2.0.md`. Zero dependencies, Node ≥ 20.
 | `research.mjs` | Phase 4 research + multimodal (below) |
 | `research-cli.mjs` | CLI: fetch one source with provenance |
 | `security.mjs` | Phase 5 defensive hardening (below) |
+| `execution.mjs` | Phase 6 queues + workers (below) |
+| `execution-cli.mjs` | CLI: enqueue/list/approve/run-once |
+
+## Phase 6 — execution queues and workers
+
+`JobQueue` is durable via an atomic JSON store checkpointed on
+every transition: priority claiming, worker leases with expiry
+reclaim after crashes, retry with exponential backoff into
+dead-letter, recurring jobs, cancellation, full job history.
+Tier gate is executable: L0–L2 run autonomously, L3 sits in
+`awaiting_approval` until the operator approves, L4 is rejected.
+`Worker` runs handlers with notification hooks;
+`standardHandlers()` wires objective/research/repo-scan/
+health-check from the earlier phases.
 
 ## Phase 5 — defensive cyber
 

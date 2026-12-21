@@ -125,7 +125,7 @@ VM stop; each plane can be killed independently.
 | 3 Engineering | Repo ingestion, codebase intelligence, dev/debug agents | **Shipped** — repo index, dependency graph, symbol map, evidence search, feature trace, debt report; verified on fixture + live main (947 files, 89.3% vendored, 101 own files / 17,121 lines) |
 | 4 Research/multimodal | Sources, documents, image/audio, evidence | **Shipped** — provenance source fetch (live-proven), claim/evidence grading with contradiction caps, citation validation, document/image/audio ingestion, vision + transcription payload builders |
 | 5 Defensive cyber | Mythic adapter hardening, posture, reporting | **Shipped** — posture scanner (live main: 0 critical, CORS wildcard in legacy/Codeine gateways, hardened edge gateway + intelligence clean), Mythic tier guard, defensive XMP injection detector, hash-chained audit log; public injector surface flagged, owner decision pending |
-| 6 Execution | Queues, workers, checkpointing, notifications | Not started; Actions async is the interim, labelled as such |
+| 6 Execution | Queues, workers, checkpointing, notifications | **Shipped** — durable job queue (atomic store, priority, leases + reclaim, retry/backoff/dead-letter, recurring), worker with standard handlers, L3 approval gate; Postgres/worker hosting on Oracle VM remains deployment step |
 | 7 Optimization | Benchmarks, routing/agent tuning, cost | Harness shipped; datasets next |
 | 8 Deployment | Docker, docs, backups, monitoring | Partial — SnapDeploy/Oracle/Android bundles shipped; accounts + workflow activation pending owner |
 
