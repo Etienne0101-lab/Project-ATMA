@@ -127,7 +127,7 @@ VM stop; each plane can be killed independently.
 | 5 Defensive cyber | Mythic adapter hardening, posture, reporting | **Shipped** — posture scanner (live main: 0 critical, CORS wildcard in legacy/Codeine gateways, hardened edge gateway + intelligence clean), Mythic tier guard, defensive XMP injection detector, hash-chained audit log; public injector surface flagged, owner decision pending |
 | 6 Execution | Queues, workers, checkpointing, notifications | **Shipped** — durable job queue (atomic store, priority, leases + reclaim, retry/backoff/dead-letter, recurring), worker with standard handlers, L3 approval gate; Postgres/worker hosting on Oracle VM remains deployment step |
 | 7 Optimization | Benchmarks, routing/agent tuning, cost | **Shipped** — system benchmarks (8/8 live, no key needed), model benchmark set with check scoring + token-cost estimates, regression detection, governed optimization proposals (never auto-apply) |
-| 8 Deployment | Docker, docs, backups, monitoring | Partial — SnapDeploy/Oracle/Android bundles shipped; accounts + workflow activation pending owner |
+| 8 Deployment | Docker, docs, backups, monitoring | **Packaged** — gateway + intelligence Dockerfiles/compose, worker entry point (smoke-proven), deployment runbook with secrets table, backup/restore, monitoring, rollback; accounts + workflow activation pending owner |
 
 ## Acceptance criteria — honest status
 

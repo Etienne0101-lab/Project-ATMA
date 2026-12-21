@@ -21,6 +21,11 @@ Governed by `architecture/ATMA-2.0.md`. Zero dependencies, Node ≥ 20.
 | `execution-cli.mjs` | CLI: enqueue/list/approve/run-once |
 | `benchmark.mjs` | Phase 7 benchmarks + optimization (below) |
 | `benchmark-cli.mjs` | CLI: run system benchmarks |
+| `worker-main.mjs` | Phase 8 worker entry point (Docker CMD) |
+
+Deployment packaging and the full runbook live in
+`deploy/DEPLOYMENT.md` (planes, secrets by name, backup/
+restore, monitoring, rollback, open owner decisions).
 
 ## Phase 7 — benchmarks and optimization
 
