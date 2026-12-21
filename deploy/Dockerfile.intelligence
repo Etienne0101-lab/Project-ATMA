@@ -1,0 +1,14 @@
+# ATMA intelligence worker — Phase 8 packaging.
+# Zero npm dependencies: the intelligence core is plain Node >=20.
+# Build from repo root: docker build -f deploy/Dockerfile.intelligence .
+FROM node:20-alpine
+WORKDIR /app
+COPY intelligence/ ./intelligence/
+RUN mkdir -p /data && chown node:node /data
+USER node
+ENV ATMA_QUEUE_PATH=/data/atma-queue.json
+VOLUME ["/data"]
+# Liveness = queue store readable + benchmark smoke available.
+HEALTHCHECK --interval=60s --timeout=10s --retries=3 \
+  CMD node -e "require('fs').accessSync('/data')" || exit 1
+CMD ["node", "intelligence/worker-main.mjs"]

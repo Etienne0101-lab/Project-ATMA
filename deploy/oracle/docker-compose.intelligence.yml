@@ -1,0 +1,27 @@
+# ATMA intelligence worker on the Oracle Always Free VM.
+# Runs beside the gateway + Mythic compose stacks; no inbound
+# ports — it pulls work from the durable queue volume only.
+# Provider keys come from deploy/oracle/.env (never committed).
+services:
+  atma-intelligence:
+    build:
+      context: ../..
+      dockerfile: deploy/Dockerfile.intelligence
+    container_name: atma-intelligence
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 512m
+    env_file: [.env]
+    environment:
+      ATMA_QUEUE_PATH: /data/atma-queue.json
+      ATMA_WORKER_ID: oracle-worker-1
+    volumes:
+      - atma-data:/data
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+volumes:
+  atma-data:

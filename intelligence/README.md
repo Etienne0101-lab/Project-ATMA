@@ -16,6 +16,52 @@ Governed by `architecture/ATMA-2.0.md`. Zero dependencies, Node ≥ 20.
 | `repo-cli.mjs` | CLI: report or evidence search over a repo tree |
 | `research.mjs` | Phase 4 research + multimodal (below) |
 | `research-cli.mjs` | CLI: fetch one source with provenance |
+| `security.mjs` | Phase 5 defensive hardening (below) |
+| `execution.mjs` | Phase 6 queues + workers (below) |
+| `execution-cli.mjs` | CLI: enqueue/list/approve/run-once |
+| `benchmark.mjs` | Phase 7 benchmarks + optimization (below) |
+| `benchmark-cli.mjs` | CLI: run system benchmarks |
+| `worker-main.mjs` | Phase 8 worker entry point (Docker CMD) |
+
+Deployment packaging and the full runbook live in
+`deploy/DEPLOYMENT.md` (planes, secrets by name, backup/
+restore, monitoring, rollback, open owner decisions).
+
+## Phase 7 — benchmarks and optimization
+
+System benchmarks deterministically check platform components
+(router honesty, memory contradictions, claim grading, tier
+guards, queue gate, XMP detector, repo evidence) — measurable
+with no provider key. Model benchmarks score prompts by
+exact/contains/regex checks with latency and token-cost
+estimates through any injected model. `detectRegressions()`
+flags per-domain success drops vs a baseline.
+`optimizationProposals()` turns measured provider observations
+into raise/keep/demote proposals that require operator
+approval — priors are never silently rewritten.
+
+## Phase 6 — execution queues and workers
+
+`JobQueue` is durable via an atomic JSON store checkpointed on
+every transition: priority claiming, worker leases with expiry
+reclaim after crashes, retry with exponential backoff into
+dead-letter, recurring jobs, cancellation, full job history.
+Tier gate is executable: L0–L2 run autonomously, L3 sits in
+`awaiting_approval` until the operator approves, L4 is rejected.
+`Worker` runs handlers with notification hooks;
+`standardHandlers()` wires objective/research/repo-scan/
+health-check from the earlier phases.
+
+## Phase 5 — defensive cyber
+
+`postureScan()` runs secret/CORS/localStorage/eval/innerHTML/
+cleartext/TLS rules over the repo index with secrets redacted,
+and flags instruction-injection tooling served from the public
+docs tree as an owner decision. `guardMythicCommand()` enforces
+tiers: reads L1, task creation L3 operator-confirmed only.
+`scanImageMetadata()` defensively detects instruction-bearing
+XMP so it can be stripped before model ingestion. `AuditLog`
+is a hash-chained, tamper-evident record.
 
 ## Phase 4 — research and multimodal
 

@@ -7,3 +7,6 @@ export * from "./eval.mjs";
 export * from "./orchestrator.mjs";
 export * from "./repo.mjs";
 export * from "./research.mjs";
+export * from "./security.mjs";
+export * from "./execution.mjs";
+export * from "./benchmark.mjs";

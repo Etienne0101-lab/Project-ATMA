@@ -51,12 +51,27 @@ const ollamaUrl = (process.env.OLLAMA_URL || "http://127.0.0.1:11434").replace(/
 if (process.env.MYTHIC_INSECURE_TLS === "1") process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
 const mythicFetch = (url, opts) => fetch(url, opts);
 
+
+// CORS allowlist (Phase 5 hardening): Pages origin + localhost by
+// default; extend with ATMA_ALLOWED_ORIGINS=https://a,https://b.
+// Disallowed origins get no Access-Control-Allow-Origin header,
+// so browsers block them. Never "*": these gateways carry tokens.
+const ALLOWED_ORIGINS = (process.env.ATMA_ALLOWED_ORIGINS ||
+  "https://etienne0101-lab.github.io").split(",").map((s) => s.trim()).filter(Boolean);
+function corsHeaders(req) {
+  const origin = req?.headers?.origin || "";
+  const allowed = ALLOWED_ORIGINS.includes(origin) ||
+    /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(origin);
+  return allowed
+    ? { "Access-Control-Allow-Origin": origin, Vary: "Origin" } : {};
+}
+
 const server = createServer(async (req, res) => {
   const send = (code, obj) => {
-    res.writeHead(code, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type,authorization,x-atma-token" });
+    res.writeHead(code, { "Content-Type": "application/json", ...corsHeaders(req), "Access-Control-Allow-Headers": "content-type,authorization,x-atma-token" });
     res.end(JSON.stringify(obj));
   };
-  if (req.method === "OPTIONS") { res.writeHead(204, { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type,authorization,x-atma-token" }); return res.end(); }
+  if (req.method === "OPTIONS") { res.writeHead(204, { ...corsHeaders(req), "Access-Control-Allow-Headers": "content-type,authorization,x-atma-token" }); return res.end(); }
   if (req.url === "/gateway/status" || req.url === "/status") return send(200, { backend: "atma-gateway", provider: groqKey ? "groq" : "mythic-only", mythic_url: mythicUrl, mythic_proxy: true, ollama_url: ollamaUrl, ollama_proxy: true, ok: true });
   // ---- Ollama proxy (DeepHat chat): /ollama/api/chat, /ollama/api/tags, etc. ----
   if (req.url.startsWith("/ollama/")) {
@@ -69,7 +84,7 @@ const server = createServer(async (req, res) => {
       const r = await fetch(target, { method: req.method, headers: { "Content-Type": "application/json" }, body: body || undefined });
       // Stream NDJSON / SSE through unchanged; non-streaming JSON too.
       if (r.body) {
-        res.writeHead(r.status, { "Content-Type": r.headers.get("content-type") || "application/json", "Access-Control-Allow-Origin": "*" });
+        res.writeHead(r.status, { "Content-Type": r.headers.get("content-type") || "application/json", ...corsHeaders(req) });
         for await (const chunk of r.body) res.write(chunk);
         return res.end();
       }
@@ -95,7 +110,7 @@ const server = createServer(async (req, res) => {
       if (req.headers.authorization && req.url === "/mythic/graphql") headers["Authorization"] = req.headers.authorization;
       const r = await mythicFetch(target, { method: "POST", headers, body });
       const text = await r.text();
-      res.writeHead(r.status, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" });
+      res.writeHead(r.status, { "Content-Type": "application/json", ...corsHeaders(req) });
       return res.end(text);
     } catch (e) {
       return send(502, { error: "could not reach Mythic at " + mythicUrl + ": " + e.message });
@@ -118,7 +133,7 @@ const server = createServer(async (req, res) => {
       body,
     });
     if (parsed.stream && r.body) {
-      res.writeHead(r.status, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", "Access-Control-Allow-Origin": "*" });
+      res.writeHead(r.status, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", ...corsHeaders(req) });
       for await (const chunk of r.body) res.write(chunk);
       return res.end();
     }
