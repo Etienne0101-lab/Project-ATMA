@@ -10,10 +10,29 @@ Governed by `architecture/ATMA-2.0.md`. Zero dependencies, Node ≥ 20.
 | `tasks.mjs` | Decomposition DAG, evidence-gated task states |
 | `memory.mjs` | Typed persistent memory, provenance, contradictions |
 | `eval.mjs` | Benchmark domains, run metrics, system comparison |
+| `orchestrator.mjs` | Phase 2 live multi-agent collaboration (below) |
+| `run.mjs` | CLI: `node intelligence/run.mjs "<objective>"` |
 
-Validation: `node --test intelligence/test/intelligence.test.mjs` — registry secret
-hygiene, stubbed discovery, routing gates, tier ceilings,
-evidence/verification gates, memory contradictions, eval math.
+## Phase 2 — live multi-agent collaboration
+
+`runObjective()` in `orchestrator.mjs`: ATMA-PLANNER decomposes,
+specialized agents execute in dependency order (independent tasks
+in parallel), ATMA-VERIFIER independently assesses each result
+and can force one rework round, ATMA-CORE synthesises from
+verified output only and labels anything unverified. Structured
+message bus log, provider fallback along the router chain,
+tier-checked delegation (max L2), memory context + episodic
+record. Live means real provider calls when a key is configured
+in the environment; with none configured it refuses to run
+rather than simulating collaboration.
+
+Validation: `node --test intelligence/test/intelligence.test.mjs intelligence/test/orchestrator.test.mjs`
+— registry secret hygiene, stubbed discovery, routing gates,
+tier ceilings, evidence/verification gates, memory
+contradictions, eval math, plus collaboration mechanics against
+a stub provider (plan/delegate/parallel/verify/rework/fallback).
+Stub proof is not live proof: first live run needs a provider
+key in the gateway/VM environment.
 
 Honest limits: capability scores are routing priors until eval
 data replaces them; memory retrieval is keyword-scored (vector

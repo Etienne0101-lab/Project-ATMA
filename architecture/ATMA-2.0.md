@@ -121,7 +121,7 @@ VM stop; each plane can be killed independently.
 |---|---|---|
 | 0 Audit | Inventory, debt, security, migration plan | **Done** — `PHASE-0-AUDIT.md` |
 | 1 Foundation | Provider abstraction, registry, router, memory, reasoning core | **Foundation shipped** — `intelligence/` + tests; backend hosting = deploy split |
-| 2 Multi-agent | Registry, delegation, verification | Registry shipped; live collaboration next |
+| 2 Multi-agent | Registry, delegation, verification | **Shipped** — orchestrator with planner delegation, parallel execution, verifier rework loop, provider fallback, message bus; stub-proven, live run pending provider key in environment |
 | 3 Engineering | Repo ingestion, codebase intelligence, dev/debug agents | Not started; audit is the seed |
 | 4 Research/multimodal | Sources, documents, image/audio, evidence | Not started |
 | 5 Defensive cyber | Mythic adapter hardening, posture, reporting | Partial — Mythic live/simulated separation exists; injector removal pending owner decision |
