@@ -19,6 +19,21 @@ Governed by `architecture/ATMA-2.0.md`. Zero dependencies, Node ≥ 20.
 | `security.mjs` | Phase 5 defensive hardening (below) |
 | `execution.mjs` | Phase 6 queues + workers (below) |
 | `execution-cli.mjs` | CLI: enqueue/list/approve/run-once |
+| `benchmark.mjs` | Phase 7 benchmarks + optimization (below) |
+| `benchmark-cli.mjs` | CLI: run system benchmarks |
+
+## Phase 7 — benchmarks and optimization
+
+System benchmarks deterministically check platform components
+(router honesty, memory contradictions, claim grading, tier
+guards, queue gate, XMP detector, repo evidence) — measurable
+with no provider key. Model benchmarks score prompts by
+exact/contains/regex checks with latency and token-cost
+estimates through any injected model. `detectRegressions()`
+flags per-domain success drops vs a baseline.
+`optimizationProposals()` turns measured provider observations
+into raise/keep/demote proposals that require operator
+approval — priors are never silently rewritten.
 
 ## Phase 6 — execution queues and workers
 
